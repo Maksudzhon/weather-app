@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      width: 300px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background: #4facfe;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #00f2fe;
+    }
+    .weather {
+      margin-top: 15px;
+    }
+    .weather h2 {
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤 Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Shahar nomini yozing">
+    <button onclick="getWeather()">Qidirish</button>
+    <div class="weather" id="weather"></div>
+  </div>
+
+  <script>
+    const apiKey = "26aa4f6406859e7849b09a76f4607a97"; // sening API key’ing
+
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      const weatherDiv = document.getElementById("weather");
+
+      if (!city) {
+        weatherDiv.innerHTML = "<p>❗ Iltimos, shahar nomini yozing</p>";
+        return;
+      }
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=uz`;
+
+      try {
+        const response = await fetch(url, { cache: "no-store" }); // 🔥 har safar yangidan olib keladi
+        if (!response.ok) throw new Error("Shahar topilmadi!");
+
+        const data = await response.json();
+        const temp = data.main.temp;
+        const desc = data.weather[0].description;
+        const wind = data.wind.speed;
+
+        weatherDiv.innerHTML = `
+          <h2>${data.name}</h2>
+          <p>🌡 Harorat: ${temp}°C</p>
+          <p>🌥 Ob-havo: ${desc}</p>
+          <p>💨 Shamol tezligi: ${wind} m/s</p>
+        `;
+      } catch (error) {
+        weatherDiv.innerHTML = `<p>❌ ${error.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
